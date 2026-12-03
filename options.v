@@ -66,24 +66,29 @@ pub fn register_core(mut app Application, health string) {
 // v run . serve 9000    # serve on 9000
 // v run . migrate       # run the migrate command
 // ```
-pub fn run(mut app &Application, opts Options) {
+pub fn run(app &Application, opts Options) {
+	// NOTE: stock 0.5.2 miscompiles `mut` on `&Application` parameters in
+	// this position (runtime crash in console dispatch), so the reference
+	// is rebound to a mutable local first. Same constraint family as the
+	// route-function values (see `bootstrap/app.v`).
+	mut a := app
 	mut console := new_console()
 	for cmd in opts.commands {
 		console.register(cmd)
 	}
 	args := if os.args.len > 1 { os.args[1..].clone() } else { []string{} }
 	if args.len == 0 {
-		serve_application(app, default_port())
+		serve_application(a, default_port())
 		return
 	}
 	if args[0] == 'serve' {
 		port := if args.len > 1 { args[1].int() } else { default_port() }
-		serve_application(app, port)
+		serve_application(a, port)
 		return
 	}
 	if console.has(args[0]) {
 		rest := if args.len > 1 { args[1..].clone() } else { []string{} }
-		console.run(mut app, args[0], rest) or { println(err.msg()) }
+		console.run(mut a, args[0], rest) or { println(err.msg()) }
 		return
 	}
 	println('unknown command `${args[0]}` (commands: serve ${console.names().join(' ')})')
