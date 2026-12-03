@@ -18,6 +18,24 @@ pub:
 	middleware []string
 }
 
+// Named routes pair a name with a path template at registration:
+//
+// ```v
+// r.get_named('/posts/:post', posts_show, 'posts.show')
+// url := r.url_for('posts.show', {'post': '42'}) // '/posts/42'
+// ```
+//
+// Names live in a shared map on the router (like the exact-match index), so
+// they survive router copies. Why methods instead of Go-style chaining
+// (`r.get(...).Name(...)`)? V temporaries are immutable: a mutating `.name()`
+// on a return value is rejected by the compiler, so the name travels as an
+// explicit argument. Same ergonomics, honest about V semantics.
+//
+// URL lookup is runtime-checked by name — V cannot compare a string map
+// against route templates at compile time, so unknown names yield `''`.
+// Handler-signature checking, by contrast, IS compile-time: passing a
+// function whose type is not `HandlerFn` fails the build.
+
 // Router is Laravel V's runtime router.
 @[heap]
 pub struct Router {
@@ -25,6 +43,7 @@ mut:
 	app              &Application = unsafe { nil }
 	routes           []Route
 	exact            map[string]map[string]int
+	route_names      map[string]string
 	middleware       map[string]MiddlewareFn
 	prefix           string
 	group_mw         []string
@@ -35,9 +54,10 @@ mut:
 // new_router creates a router bound to an application.
 pub fn new_router(app &Application) Router {
 	return Router{
-		app:        app
-		exact:      map[string]map[string]int{}
-		middleware: map[string]MiddlewareFn{}
+		app:         app
+		exact:       map[string]map[string]int{}
+		route_names: map[string]string{}
+		middleware:  map[string]MiddlewareFn{}
 	}
 }
 
@@ -87,6 +107,61 @@ pub fn (mut r Router) delete(path string, handler HandlerFn) {
 
 pub fn (mut r Router) patch(path string, handler HandlerFn) {
 	r.add('PATCH', path, handler, []string{})
+}
+
+// The *_named variants register the route and bind a name for `url_for` in
+// one line. See the Named routes note on `Route` for why the name is an
+// argument rather than a chained call.
+pub fn (mut r Router) get_named(path string, handler HandlerFn, name string) {
+	full := normalize_path(r.prefix + path)
+	r.add('GET', path, handler, []string{})
+	if name != '' {
+		r.route_names[name] = full
+	}
+}
+
+pub fn (mut r Router) post_named(path string, handler HandlerFn, name string) {
+	full := normalize_path(r.prefix + path)
+	r.add('POST', path, handler, []string{})
+	if name != '' {
+		r.route_names[name] = full
+	}
+}
+
+pub fn (mut r Router) put_named(path string, handler HandlerFn, name string) {
+	full := normalize_path(r.prefix + path)
+	r.add('PUT', path, handler, []string{})
+	if name != '' {
+		r.route_names[name] = full
+	}
+}
+
+pub fn (mut r Router) delete_named(path string, handler HandlerFn, name string) {
+	full := normalize_path(r.prefix + path)
+	r.add('DELETE', path, handler, []string{})
+	if name != '' {
+		r.route_names[name] = full
+	}
+}
+
+pub fn (mut r Router) patch_named(path string, handler HandlerFn, name string) {
+	full := normalize_path(r.prefix + path)
+	r.add('PATCH', path, handler, []string{})
+	if name != '' {
+		r.route_names[name] = full
+	}
+}
+
+// url_for builds a URL from a named route, substituting `:param` segments.
+// Unknown names yield `''`. Parameter values are strings; convert ids with
+// `.str()` at the call site.
+pub fn (r &Router) url_for(name string, params map[string]string) string {
+	tmpl := r.route_names[name] or { return '' }
+	mut out := tmpl
+	for k, v in params {
+		out = out.replace(':' + k, v)
+	}
+	return out
 }
 
 // group creates a route group.

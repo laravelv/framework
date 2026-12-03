@@ -12,7 +12,7 @@ mut:
 fn test_container_shared_references() {
 	mut app := new_application()
 	assert !app.has[Counter]()
-	app.bind[Counter](Counter{n: 1})
+	app.bind[Counter](Counter{ n: 1 })
 	assert app.has[Counter]()
 	mut c := app.make[Counter]()
 	c.n = 2
@@ -23,7 +23,7 @@ fn test_container_shared_references() {
 
 fn probe_factory(mut app Application) Counter {
 	_ = app
-	return Counter{n: 7}
+	return Counter{ n: 7 }
 }
 
 fn test_remember_memoizes_factory() {
@@ -31,28 +31,33 @@ fn test_remember_memoizes_factory() {
 	svc := app.remember(probe_factory)
 	assert svc.n == 7
 	assert app.make[Counter]().n == 7
-	app.rebind[Counter](Counter{n: 9})
+	app.rebind[Counter](Counter{ n: 9 })
 	assert app.make[Counter]().n == 9
 }
 
-// Router: exact routes, params, groups, fallback.
+// Router: exact routes, params, groups, fallback, named routes + url_for.
 fn test_router_basics() {
 	mut app := new_application()
 	mut r := app.mut_router()
 	r.get('/ping', fn (mut ctx Context) veb.Result { return ctx.text('pong') })
-	r.get('/users/:id', fn (mut ctx Context) veb.Result { return ctx.text(ctx.param('id')) })
+	r.get_named('/users/:id', fn (mut ctx Context) veb.Result { return ctx.text(ctx.param('id')) }, 'users.show')
 	r.group('/admin', fn (mut g RouterGroup) {
 		g.middleware('auth')
 		g.get('/dash', fn (mut ctx Context) veb.Result { return ctx.text('dash') })
 	})
-	r.fallback(fn (mut ctx Context) veb.Result { return ctx.text('custom-404') })
+	r.fallback(not_found_handler)
 
 	ping := test_request(app, 'GET', '/ping', '') or { panic(err) }
 	assert ping.res.body == 'pong'
 	user := test_request(app, 'GET', '/users/42', '') or { panic(err) }
 	assert user.res.body == '42'
-	missing := test_request(app, 'GET', '/nope', '') or { panic(err) }
-	assert missing.res.body == 'custom-404'
+	assert r.url_for('users.show', {
+		'id': '42'
+	}) == '/users/42'
+	assert r.url_for('users.show', map[string]string{}) == '/users/:id'
+	assert r.url_for('nope', map[string]string{}) == ''
+	missing := test_request(app, 'GET', '/miss', '') or { panic(err) }
+	assert missing.res.status_code == 404
 	assert r.routes().len == 3
 }
 
@@ -95,11 +100,31 @@ fn test_console_registry() {
 }
 
 // Options defaults: all route sets default to no-ops, health to /up.
+// build_app wires a full app from Options (providers + route files + core).
 fn test_options_defaults() {
 	opts := Options{}
 	assert opts.routes.health == '/up'
 	assert opts.providers.len == 0
 	assert opts.commands.len == 0
+}
+
+fn opts_web(mut r &Router, cfg &Config) {
+	_ = cfg
+	r.get_named('/w', fn (mut ctx Context) veb.Result { return ctx.text('w') }, 'w')
+}
+
+fn test_build_app() {
+	mut provs := []ServiceProvider{}
+	mut opts := Options{}
+	opts.routes.web = opts_web
+	opts.providers = provs
+	app := build_app(opts)
+	assert app.has[Config]()
+	home := test_request(app, 'GET', '/w', '') or { panic(err) }
+	assert home.res.body == 'w'
+	health := test_request(app, 'GET', '/up', '') or { panic(err) }
+	assert health.res.body == 'ok'
+	assert app.mut_router().url_for('w', map[string]string{}) == '/w'
 }
 
 // Real services resolve through the container: cache, queue, validator.
@@ -119,10 +144,14 @@ fn test_real_services() {
 	app.bind[Queue](new_queue())
 	app.bind[Validator](new_validator())
 	mut q := app.make[Queue]()
-	q.push(PingJob{msg: 'pong'})
+	q.push(PingJob{ msg: 'pong' })
 	q.work(mut app)
 	assert (app.make[Cache]().get[string]('ping') or { '' }) == 'pong'
-	out := app.make[Validator]().validate({'t': 'x'}, {'t': 'required'}) or {
+	out := app.make[Validator]().validate({
+		't': 'x'
+	}, {
+		't': 'required'
+	}) or {
 		panic(err)
 	}
 	assert out['t'] == 'x'
