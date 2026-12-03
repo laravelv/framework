@@ -29,7 +29,7 @@ The full reusable `laravel` module (application code lives in the
 - **Core**: `application.v` (container), `application_ext.v` (remember/forget),
   `contracts.v` (providers, console, manifests), `router.v`,
   `resource_routing.v` (resource sets, fallback), `router_cache.v`,
-  `options.v` (`Options`/`run`/`health_check`), `config.v`, `events.v`,
+  `options.v` (`Options`/`base_app`/`register_core`/`run`), `config.v`, `events.v`,
   `events_bus.v`, `testing.v`, `http_assert.v`
 - **Features**: `orm.v` + `orm_extras.v` + `database.v` + `migration.v`,
   `validation.v` + `validation_custom.v`, `cache.v` + `cache_store.v`,

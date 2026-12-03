@@ -99,27 +99,24 @@ fn test_console_registry() {
 	assert failed
 }
 
-// Options defaults: all route sets default to no-ops, health to /up.
-// build_app wires a full app from Options (providers + route files + core).
+// Options defaults: empty providers/commands. `base_app` wires a full app
+// (providers + config); the caller registers route files with direct calls
+// and finishes with `register_core`.
 fn test_options_defaults() {
 	opts := Options{}
-	assert opts.routes.health == '/up'
 	assert opts.providers.len == 0
 	assert opts.commands.len == 0
 }
 
-fn opts_web(mut r &Router, cfg &Config) {
-	_ = cfg
-	r.get_named('/w', fn (mut ctx Context) veb.Result { return ctx.text('w') }, 'w')
-}
-
-fn test_build_app() {
+fn test_base_app_and_core() {
 	mut provs := []ServiceProvider{}
 	mut opts := Options{}
-	opts.routes.web = opts_web
 	opts.providers = provs
-	app := build_app(opts)
+	mut app := base_app(opts)
 	assert app.has[Config]()
+	mut r := app.mut_router()
+	r.get_named('/w', fn (mut ctx Context) veb.Result { return ctx.text('w') }, 'w')
+	register_core(mut app, '/up')
 	home := test_request(app, 'GET', '/w', '') or { panic(err) }
 	assert home.res.body == 'w'
 	health := test_request(app, 'GET', '/up', '') or { panic(err) }
