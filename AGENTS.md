@@ -1,24 +1,22 @@
 # Agent Guide — laravel-v/framework
 
-Framework core. Rules from the skeleton AGENTS.md apply; specifics here.
+Framework (full `laravel` module). Rules from the skeleton AGENTS.md apply.
 
 ## What belongs here
 
-Container, providers, router, HTTP kernel (`Context`, `App`), `Options`/`run`,
-config, typed + named events, testing utilities, view/vite/assets/openapi
-helpers, per-core facades. Nothing else.
-
-## What does NOT belong here
-
-Feature packages: ORM, validation, cache, session, auth, queue, workflows,
-mail, notifications, filesystem, broadcasting, inertia, scheduler. Those are
-separate repos under `laravel-v/` importing this module as `laravel`.
+Everything reusable: container, router, HTTP kernel, `Options`/`run`,
+config, events, testing utilities, views, PLUS all feature modules (ORM,
+validation, cache, session, auth, queue, workflows, mail, notifications,
+filesystem, broadcasting, inertia, scheduler). Application code
+(`main.v`, `bootstrap/`, `routes/`, `app/`, `commands/`, ...) lives in
+`laravel-v/laravel` and nowhere else.
 
 ## Constraints
 
-- No imports except V stdlib. If a change needs a feature-package type, the
-  change belongs in that package (possibly with a hook in `contracts.v`).
-- Keep `module laravel` on every file; root-level `_test.v` files use
-  `module laravel` too (they compile with the package under `v test .`).
-- Verify with `v vet .` and `v test .` locally plus the stock 0.5.2 loop
-  before pushing.
+- The skeleton consumes this repo as `.vmodules/laravel` — keep `module
+  laravel` on every file and never rename the module.
+- Root `_test.v` files use `module laravel` (they compile with the package
+  under `v test .`).
+- Stock V 0.5.2 pinned: no map copies, `x.json2` with explicit options, no
+  uppercase fn names, generic `sql` instantiated once per model type.
+- Verify with `v vet .` and `v test .` locally plus the stock loop before push.

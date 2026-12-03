@@ -35,7 +35,7 @@ fn test_remember_memoizes_factory() {
 	assert app.make[Counter]().n == 9
 }
 
-// Router: exact routes, params, groups, resource sets, fallback.
+// Router: exact routes, params, groups, fallback.
 fn test_router_basics() {
 	mut app := new_application()
 	mut r := app.mut_router()
@@ -56,8 +56,8 @@ fn test_router_basics() {
 	assert r.routes().len == 3
 }
 
-// Config: load, get with default, save/load cache round-trip.
-fn test_config_store_and_cache() {
+// Config: load, get with default.
+fn test_config_store() {
 	mut c := new_config()
 	c.set('app.name', 'Framework')
 	assert c.get('app.name', '') == 'Framework'
@@ -100,4 +100,30 @@ fn test_options_defaults() {
 	assert opts.routes.health == '/up'
 	assert opts.providers.len == 0
 	assert opts.commands.len == 0
+}
+
+// Real services resolve through the container: cache, queue, validator.
+struct PingJob {
+pub:
+	msg string
+}
+
+fn (j PingJob) handle(mut app Application) {
+	mut c := app.make[Cache]()
+	c.put('ping', j.msg, 60)
+}
+
+fn test_real_services() {
+	mut app := new_application()
+	app.bind[Cache](new_cache())
+	app.bind[Queue](new_queue())
+	app.bind[Validator](new_validator())
+	mut q := app.make[Queue]()
+	q.push(PingJob{msg: 'pong'})
+	q.work(mut app)
+	assert (app.make[Cache]().get[string]('ping') or { '' }) == 'pong'
+	out := app.make[Validator]().validate({'t': 'x'}, {'t': 'required'}) or {
+		panic(err)
+	}
+	assert out['t'] == 'x'
 }

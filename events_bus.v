@@ -59,3 +59,28 @@ pub fn (b StringBus) dispatch(app &Application, name string, payload string) {
 		}
 	}
 }
+
+// QueuedHandler wraps a typed event handler so it can run via a Queue.
+pub struct QueuedEvent {
+pub:
+	event_name string
+	payload    string
+}
+
+// dispatch_queued records an event payload as a queue job description.
+// The job re-dispatches on the StringBus when worked.
+pub struct EventBridgeJob {
+pub:
+	bus_name string
+	payload  string
+}
+
+fn (j EventBridgeJob) handle(mut app Application) {
+	mut bus := app.make[StringBus]()
+	bus.dispatch(app, j.bus_name, j.payload)
+}
+
+// bridge_to_queue pushes a bus event into the queue for async handling.
+pub fn (b StringBus) bridge_to_queue(mut queue Queue, name string, payload string) {
+	queue.push(EventBridgeJob{ bus_name: name, payload: payload })
+}

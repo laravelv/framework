@@ -23,23 +23,23 @@ name `laravel` is the module name (files declare `module laravel`).
 
 ## Layout
 
-```text
-framework/
-  application.v        # Container: bind / make (&T shared refs) / has
-  application_ext.v    # remember / forget / rebind
-  contracts.v          # ServiceProvider, ConsoleCommand, EventSubscriber, ModuleManifest
-  router.v             # Router, RouterGroup, Context, App (veb kernel)
-  resource_routing.v   # resource() CRUD sets, fallback()
-  router_cache.v       # save/load route caches
-  options.v            # Options{routes, providers, commands}, run(), health_check
-  config.v             # Config store + file cache
-  events.v             # Typed Events dispatcher
-  events_bus.v         # StringBus named events + wildcards
-  testing.v            # test_request / test_request_with_headers (no listener)
-  http_assert.v        # assert_status / assert_see / mock_service / Snapshot
-  view.v vite.v assets.v openapi.v  # Frontend + API helpers
-  facades.v            # app_router / app_events (per-type facades live in packages)
-```
+The full reusable `laravel` module (application code lives in the
+[`laravel`](https://github.com/laravel-v/laravel) skeleton):
+
+- **Core**: `application.v` (container), `application_ext.v` (remember/forget),
+  `contracts.v` (providers, console, manifests), `router.v`,
+  `resource_routing.v` (resource sets, fallback), `router_cache.v`,
+  `options.v` (`Options`/`run`/`health_check`), `config.v`, `events.v`,
+  `events_bus.v`, `testing.v`, `http_assert.v`
+- **Features**: `orm.v` + `orm_extras.v` + `database.v` + `migration.v`,
+  `validation.v` + `validation_custom.v`, `cache.v` + `cache_store.v`,
+  `session.v`, `auth.v` + `auth_tokens.v`, `queue.v` + `queue_jobs.v` +
+  `redis_queue.v` + `sqs_queue.v`, `workflows` in `workflow.v`,
+  `mailer.v`, `notifications.v`, `filesystem.v`, `websocket.v`
+  (broadcasting), `inertia.v`, `scheduler.v`
+- **Frontend/API**: `view.v`, `vite.v`, `assets.v`, `openapi.v`
+- **Facades**: `facades.v` (`app_router`, `app_orm`, `app_cache`,
+  `app_validator`, `app_events`, `app_queue`, `app_auth`)
 
 ## Rules
 
