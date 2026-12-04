@@ -6,8 +6,9 @@ module laravel
 // stays explicit and type-checked on every supported V version:
 //
 // ```v
-// c := controllers.TaskController{}
-// r.resource('/tasks', c.index, c.show, c.store, c.update, c.destroy)
+// import handlers.task
+//
+// r.resource('/tasks', task.index, task.show, task.store, task.update, task.destroy)
 // ```
 //
 // This registers:
