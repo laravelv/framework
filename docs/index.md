@@ -80,7 +80,8 @@ concern:
 New apps start from the skeleton:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/laravelv/laravel/main/install.sh | bash -s -- my-app
+curl -fsSL https://raw.githubusercontent.com/laravelv/laravel/main/installer.vsh -o installer.vsh
+v run installer.vsh my-app
 cd my-app && v run .
 ```
 

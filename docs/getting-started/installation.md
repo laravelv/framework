@@ -22,18 +22,11 @@ v -check main.v
 
 ## Creating a Project
 
-**From the installer (recommended):**
+**From the installer (recommended, requires V — https://vlang.io):**
 
 ```sh
-# Linux / macOS
-curl -fsSL https://raw.githubusercontent.com/laravelv/laravel/main/install.sh | bash -s -- my-app
-cd my-app
-```
-
-```powershell
-# Windows (PowerShell)
-$s = (Invoke-WebRequest https://raw.githubusercontent.com/laravelv/laravel/main/install.ps1).Content
-& ([scriptblock]::Create($s)) my-app
+curl -fsSL https://raw.githubusercontent.com/laravelv/laravel/main/installer.vsh -o installer.vsh
+v run installer.vsh my-app
 cd my-app
 ```
 
