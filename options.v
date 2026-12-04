@@ -3,9 +3,20 @@ module laravel
 import os
 import veb
 
+// MiddlewareDef pairs a name with its function for explicit registration.
+// Bootstrap lists middleware in `Options.middleware`; `base_app` registers
+// each entry before routes run — mirroring Laravel Go's explicit middleware
+// wiring in `bootstrap/app.go`. If a middleware needs a service, pass it
+// explicitly when creating the value, never via container lookup.
+pub struct MiddlewareDef {
+pub:
+	name string
+	mw   MiddlewareFn
+}
+
 // Options is the explicit application configuration, mirroring Laravel Go's
-// `bootstrap.Options()`. There are no globals: providers and commands are
-// listed here and consumed by `base_app` / `run`.
+// `bootstrap.Options()`. There are no globals: providers, middleware, and
+// commands are listed here and consumed by `base_app` / `run`.
 //
 // NOTE (stock V 0.5.2): route files are deliberately NOT function values in
 // this struct. Storing a cross-module `fn (mut r &Router, cfg &Config)` in a
@@ -15,10 +26,17 @@ import veb
 // (`pub fn web(mut r &Router, cfg &Config)`) and the application calls them
 // DIRECTLY (see `bootstrap.boot()` in the skeleton). Same readability, zero
 // indirection, no compiler trap.
+//
+// Middleware IS listed here: `MiddlewareDef` pairs a name with a
+// `MiddlewareFn`, the exact shape the router already dispatches on stock
+// 0.5.2 (see `Router.dispatch`). Only `fn (mut &T, ...)` values are affected
+// by the indirect-call crash above — plain `MiddlewareFn` values in structs,
+// slices, and maps are proven safe.
 pub struct Options {
 pub mut:
-	providers []ServiceProvider
-	commands  []ConsoleCommand
+	providers  []ServiceProvider
+	middleware []MiddlewareDef
+	commands   []ConsoleCommand
 }
 
 // default_config builds the base configuration. Providers may bind their own
@@ -44,6 +62,10 @@ pub fn base_app(opts Options) &Application {
 	app.boot()
 	if !app.has[Config]() {
 		app.bind[Config](default_config())
+	}
+	mut r := app.mut_router()
+	for m in opts.middleware {
+		r.register_middleware(m.name, m.mw)
 	}
 	return app
 }

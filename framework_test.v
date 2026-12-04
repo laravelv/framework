@@ -40,7 +40,7 @@ fn test_router_basics() {
 	mut app := new_application()
 	mut r := app.mut_router()
 	r.get('/ping', fn (mut ctx Context) veb.Result { return ctx.text('pong') })
-	r.get_named('/users/:id', fn (mut ctx Context) veb.Result { return ctx.text(ctx.param('id')) }, 'users.show')
+	r.get_named('/users/:id', fn (mut ctx Context) veb.Result { return ctx.text(ctx.param('id') or { '' }) }, 'users.show')
 	r.group('/admin', fn (mut g RouterGroup) {
 		g.middleware('auth')
 		g.get('/dash', fn (mut ctx Context) veb.Result { return ctx.text('dash') })
@@ -85,6 +85,43 @@ fn (c HelloCommand) handle(mut app Application, args []string) {
 	_ = args
 }
 
+fn deny_all(mut ctx Context) (bool, veb.Result) {
+	return false, ctx.text('blocked')
+}
+
+fn test_options_middleware_list() {
+	mut opts := Options{}
+	opts.middleware << MiddlewareDef{
+		name: 'deny'
+		mw:   deny_all
+	}
+	mut app := base_app(opts)
+	mut r := app.mut_router()
+	r.add('GET', '/secret', fn (mut ctx Context) veb.Result { return ctx.text('secret') }, [
+		'deny',
+	])
+	blocked := test_request(app, 'GET', '/secret', '') or { panic(err) }
+	assert blocked.res.body == 'blocked'
+}
+
+struct NamedThing {
+	name string
+}
+
+fn (n NamedThing) validate() ! {
+	if n.name == '' {
+		return error('validation: name is required')
+	}
+}
+
+fn test_validatable_interface() {
+	ok := NamedThing{'x'}
+	ok.validate() or { panic(err) }
+	bad := NamedThing{''}
+	mut failed := false
+	bad.validate() or { failed = true }
+	assert failed
+}
 fn test_console_registry() {
 	mut console := new_console()
 	assert !console.has('hello')
@@ -105,6 +142,7 @@ fn test_console_registry() {
 fn test_options_defaults() {
 	opts := Options{}
 	assert opts.providers.len == 0
+	assert opts.middleware.len == 0
 	assert opts.commands.len == 0
 }
 
@@ -125,6 +163,7 @@ fn test_base_app_and_core() {
 }
 
 // Real services resolve through the container: cache, queue, validator.
+// Application code uses the ctx.* accessors instead (see skeleton handlers).
 struct PingJob {
 pub:
 	msg string

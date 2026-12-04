@@ -5,6 +5,22 @@ import regex
 // Validator performs rule-based validation over string maps.
 pub struct Validator {}
 
+// Validatable is implemented by models that validate themselves without
+// runtime rule strings. Prefer it for domain invariants; use pipe rules for
+// ad-hoc request shapes. The compiler checks the method exists — no stringly
+// dispatch, no reflection:
+//
+// ```v
+// fn (t Task) validate() ! {
+//     if t.title == '' {
+//         return error('validation: title is required')
+//     }
+// }
+// ```
+pub interface Validatable {
+	validate() !
+}
+
 // new_validator creates a Validator.
 pub fn new_validator() Validator {
 	return Validator{}

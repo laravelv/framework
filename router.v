@@ -308,8 +308,49 @@ pub mut:
 }
 
 // param returns a route parameter by name.
-pub fn (ctx &Context) param(name string) string {
-	return ctx.params[name] or { '' }
+pub fn (ctx &Context) param(name string) ?string {
+	return ctx.params[name]
+}
+
+// Typed service accessors. Handlers and middleware resolve services through
+// these — never `app.make[T]()` in app code. The accessors are plain methods
+// over the container binding, so they stay compile-time checked (no string
+// keys, no runtime type assertions) while the container itself only ever
+// appears in composition roots (`bootstrap/`, `commands/`, providers).
+//
+// ```v
+// tasks := ctx.orm().all[models.Task]()
+// ```
+pub fn (ctx &Context) orm() &ORM {
+	return ctx.app.make[ORM]()
+}
+
+pub fn (ctx &Context) cache() &Cache {
+	return ctx.app.make[Cache]()
+}
+
+pub fn (ctx &Context) validator() &Validator {
+	return ctx.app.make[Validator]()
+}
+
+pub fn (ctx &Context) events() &Events {
+	return ctx.app.make[Events]()
+}
+
+pub fn (ctx &Context) queue() &Queue {
+	return ctx.app.make[Queue]()
+}
+
+pub fn (ctx &Context) auth() &Auth {
+	return ctx.app.make[Auth]()
+}
+
+pub fn (ctx &Context) config() &Config {
+	return ctx.app.make[Config]()
+}
+
+pub fn (ctx &Context) router() &Router {
+	return ctx.app.mut_router()
 }
 
 pub fn (r &Router) routes() []Route {
