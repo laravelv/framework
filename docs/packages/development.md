@@ -5,17 +5,50 @@ description: Laravel V guide to Development.
 
 # Packages & Modularity
 
-Laravel V ships as one repository with a lean core and optional in-tree modules. This page explains the architecture decision and how to extend it.
+Laravel V ships a lean framework core plus one repo per concern. Each
+extracted package is versioned independently and imported under the
+`laravelv.` prefix — one org, one import style.
 
-## Decision: Extension Points First, Split Later
+## The packages
 
-Splitting into `laravelv/orm`, `laravelv/auth`, `laravelv/queue`, … was evaluated and deliberately deferred:
+| Package | Import | Repo |
+| ------- | ------ | ---- |
+| validation | `import laravelv.validation` | [laravelv/validation](https://github.com/laravelv/validation) |
+| cache | `import laravelv.cache` | [laravelv/cache](https://github.com/laravelv/cache) |
+| session | `import laravelv.session` | [laravelv/session](https://github.com/laravelv/session) |
+| filesystem | `import laravelv.filesystem` | [laravelv/filesystem](https://github.com/laravelv/filesystem) |
+| mail | `import laravelv.mail` | [laravelv/mail](https://github.com/laravelv/mail) |
+| broadcasting | `import laravelv.broadcasting` | [laravelv/broadcasting](https://github.com/laravelv/broadcasting) |
+| workflows | `import laravelv.workflows` | [laravelv/workflows](https://github.com/laravelv/workflows) |
 
-1. **Atomic refactors beat cross-repo churn** at this size (~3k LOC framework). Renames and container-key changes stay in one PR.
-2. **One CI pipeline** (`v test`, `v fmt -l`, `v vet`, benchmarks) guards every module on every push.
-3. **No version-skew**: modules and core compile together; no dependency-range breakage.
+Install a package next to your project and import it by its full path —
+the qualifier stays the leaf name:
 
-When a module grows its own release cadence, it can move out with its provider + container keys unchanged. The manifest below is the split roadmap.
+```sh
+mkdir -p .vmodules/laravelv
+git clone https://github.com/laravelv/cache .vmodules/laravelv/cache
+git -C .vmodules/laravelv/cache checkout v0.1.0
+```
+
+```v
+import laravelv.cache
+
+mut c := cache.new_cache()
+c.put('k', 'v', 60)
+```
+
+## Decision: split once, split cleanly
+
+Early on the split was deliberately deferred: atomic refactors beat
+cross-repo churn (~3k LOC framework), one CI pipeline guarded every module,
+and modules compiled together with no version-skew. Each package has now
+grown its own release cadence (`v0.1.0` tags) and moved out with its API
+unchanged — only the import path gained the `laravelv.` prefix.
+
+The framework still bundles in-tree implementations of the same concerns,
+so the skeleton works with zero extra installs (`import laravel` only).
+Reach for a standalone `laravelv.*` repo when you want one concern without
+the framework, or need to pin it independently.
 
 ## Module Manifests
 
@@ -53,4 +86,5 @@ pub fn (p AppServiceProvider) register(mut app laravel.Application) {
 }
 ```
 
-Next: [Architecture](../packages/container.md) · [Roadmap(https://github.com/laravelv/laravel)
+Next: [Architecture](../packages/container.md) · [Roadmap](https://github.com/laravelv/laravel/blob/main/docs/roadmap.md)
+
