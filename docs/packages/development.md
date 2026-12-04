@@ -27,7 +27,7 @@ the qualifier stays the leaf name:
 ```sh
 mkdir -p .vmodules/laravelv
 git clone https://github.com/laravelv/cache .vmodules/laravelv/cache
-git -C .vmodules/laravelv/cache checkout v0.1.0
+git -C .vmodules/laravelv/cache checkout v0.5.0
 ```
 
 ```v

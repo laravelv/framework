@@ -26,7 +26,7 @@ git clone https://github.com/laravelv/laravel my-app
 cd my-app
 mkdir -p ~/.vmodules
 git clone https://github.com/laravelv/framework ~/.vmodules/laravel
-git -C ~/.vmodules/laravel checkout v0.4.0
+git -C ~/.vmodules/laravel checkout v0.5.0
 v test tests/   # 11 files, all green
 v run .         # serve on :8080
 ```
