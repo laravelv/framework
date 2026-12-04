@@ -1,0 +1,21 @@
+name: Notify bench
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch benchmark + integration
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "BENCH_DISPATCH_TOKEN not set; skipping."
+            exit 0
+          fi
+          gh api repos/laravelv/benchmark/dispatches \
+            -f event_type=framework \
+            -f client_payload[sha]="$GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ secrets.BENCH_DISPATCH_TOKEN }}
