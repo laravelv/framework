@@ -67,7 +67,7 @@ pub:
 }
 
 // module_manifests returns the built-in optional modules and their versions.
-// A full split into separate repositories under laravel-v would publish each
+// A full split into separate repositories under laravelv would publish each
 // of these as its own package; until then they live in-tree behind providers.
 pub fn module_manifests() []ModuleManifest {
 	return [

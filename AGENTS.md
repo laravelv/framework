@@ -1,4 +1,4 @@
-# Agent Guide — laravel-v/framework
+# Agent Guide — laravelv/framework
 
 Framework (full `laravel` module). Rules from the skeleton AGENTS.md apply.
 
@@ -8,8 +8,8 @@ Everything reusable: container, router, HTTP kernel, `Options`/`run`,
 config, events, testing utilities, views, PLUS all feature modules (ORM,
 validation, cache, session, auth, queue, workflows, mail, notifications,
 filesystem, broadcasting, inertia, scheduler). Application code
-(`main.v`, `bootstrap/`, `routes/`, `app/`, `commands/`, ...) lives in
-`laravel-v/laravel` and nowhere else.
+(`main.v`, `bootstrap/`, `routes/`, `models/`, `providers/`, `commands/`, ...)
+lives in `laravelv/laravel` and nowhere else.
 
 ## Constraints
 

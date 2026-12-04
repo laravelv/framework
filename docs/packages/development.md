@@ -9,7 +9,7 @@ Laravel V ships as one repository with a lean core and optional in-tree modules.
 
 ## Decision: Extension Points First, Split Later
 
-Splitting into `laravel-v/orm`, `laravel-v/auth`, `laravel-v/queue`, … was evaluated and deliberately deferred:
+Splitting into `laravelv/orm`, `laravelv/auth`, `laravelv/queue`, … was evaluated and deliberately deferred:
 
 1. **Atomic refactors beat cross-repo churn** at this size (~3k LOC framework). Renames and container-key changes stay in one PR.
 2. **One CI pipeline** (`v test`, `v fmt -l`, `v vet`, benchmarks) guards every module on every push.

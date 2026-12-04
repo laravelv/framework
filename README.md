@@ -5,7 +5,7 @@ The reusable framework module behind Laravel V, analogous to
 service container, service providers, facades, HTTP kernel, routing engine,
 middleware pipeline, bootstrap options, configuration, views helpers, and
 HTTP testing utilities. Application code lives in
-[`laravel-v/laravel`](https://github.com/laravel-v/laravel); feature packages
+[`laravelv/laravel`](https://github.com/laravelv/laravel); feature packages
 (`orm`, `cache`, `validation`, ...) depend on this module.
 
 ## Install
@@ -14,7 +14,7 @@ V resolves this module from `.vmodules`. Pin a version next to your app:
 
 ```sh
 mkdir -p .vmodules
-git clone https://github.com/laravel-v/framework .vmodules/laravel
+git clone https://github.com/laravelv/framework .vmodules/laravel
 git -C .vmodules/laravel checkout v0.1.0
 ```
 
@@ -29,7 +29,7 @@ for pinning and versioning policy.
 ## Layout
 
 The full reusable `laravel` module (application code lives in the
-[`laravel`](https://github.com/laravel-v/laravel) skeleton):
+[`laravel`](https://github.com/laravelv/laravel) skeleton):
 
 - **Core**: `application.v` (container), `application_ext.v` (remember/forget),
   `contracts.v` (providers, console, manifests), `router.v`,

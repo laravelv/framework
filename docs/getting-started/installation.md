@@ -26,13 +26,13 @@ v -check main.v
 
 ```sh
 # Linux / macOS
-curl -fsSL https://raw.githubusercontent.com/laravel-v/laravel/main/install.sh | bash -s -- my-app
+curl -fsSL https://raw.githubusercontent.com/laravelv/laravel/main/install.sh | bash -s -- my-app
 cd my-app
 ```
 
 ```powershell
 # Windows (PowerShell)
-$s = (Invoke-WebRequest https://raw.githubusercontent.com/laravel-v/laravel/main/install.ps1).Content
+$s = (Invoke-WebRequest https://raw.githubusercontent.com/laravelv/laravel/main/install.ps1).Content
 & ([scriptblock]::Create($s)) my-app
 cd my-app
 ```
@@ -40,7 +40,7 @@ cd my-app
 **From a source checkout:**
 
 ```sh
-git clone https://github.com/laravel-v/laravel.git
+git clone https://github.com/laravelv/laravel.git
 cd laravel
 v run . new my-app
 cd my-app
