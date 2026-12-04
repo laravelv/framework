@@ -22,3 +22,10 @@ filesystem, broadcasting, inertia, scheduler). Application code
   **no cross-module fn values in struct fields or fn arguments** (runtime
   crash) — route files use direct calls; see `options.v` note.
 - Verify with `v vet .` and `v test .` locally plus the stock loop before push.
+
+## Bundled Docs
+
+`docs/` carries the version-matched Markdown guides (same source as the
+[docs site](https://laravelv.github.io/docs)). Agents: read these files on
+disk instead of guessing APIs — they describe exactly this tag's behavior
+(see `docs/getting-started/lifecycle.md` for the request path).

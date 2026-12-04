@@ -21,6 +21,11 @@ git -C .vmodules/laravel checkout v0.1.0
 Then `import laravel` in your code. No registry, no globals — the directory
 name `laravel` is the module name (files declare `module laravel`).
 
+Version-matched guides live in [`docs/`](docs/) (mirrored on the
+[docs site](https://laravelv.github.io/docs)); agents should read them on
+disk. See the skeleton's [framework guide](https://github.com/laravelv/laravel/blob/main/docs/framework.md)
+for pinning and versioning policy.
+
 ## Layout
 
 The full reusable `laravel` module (application code lives in the
