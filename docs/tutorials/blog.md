@@ -11,7 +11,7 @@ Routing, controllers, models, validation, and views — one feature at a time.
 
 ```sh
 v run . new blog && cd blog
-v run . make:controller Post
+v run . make:handler Post
 v run . make:model Post
 v run . make:seeder Posts
 ```
@@ -83,4 +83,4 @@ html := laravel.new_view().render('posts.html', {'count': '3'})
 
 Verify: `v test tests/`, `v run . route:list`, open `http://localhost:8080/posts`.
 
-Next: [Tutorial: API + Auth(api-auth.md) · [Routing](../the-basics/routing.md)
+Next: [Tutorial: API + Auth](api-auth.md) · [Routing](../the-basics/routing.md)

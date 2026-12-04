@@ -34,7 +34,7 @@ passed explicitly when the value is created — never resolved inside.
 // bootstrap/app.v
 middleware: providers.middleware_defs()
 
-// app/providers/app_service_provider.v
+// providers/app_service_provider.v
 pub fn middleware_defs() []laravel.MiddlewareDef {
     mut out := []laravel.MiddlewareDef{}
     out << laravel.MiddlewareDef{ name: 'auth', mw: auth_middleware }
@@ -57,7 +57,7 @@ Unknown middleware names are skipped silently, so typo-check names in tests via 
 ```v
 r.group('/admin', fn (mut g laravel.RouterGroup) {
     g.middleware('auth')
-    g.get('/tasks', controllers.tasks_index)
+    g.get('/tasks', task.index)
 })
 ```
 

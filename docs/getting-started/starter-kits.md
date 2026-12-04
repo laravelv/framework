@@ -45,7 +45,7 @@ cd my-app && v test tests/ && v run .
 ```
 
 `new` copies the project tree (minus `.git`, caches, and generated
-output) and renames the module, so generators (`make:controller`,
+output) and renames the module, so generators (`make:handler`,
 `make:model`, `make:seeder`) keep working.
 
 ## What You Get

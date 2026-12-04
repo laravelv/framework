@@ -72,11 +72,11 @@ Laravel V has no `.env` loader. Configuration is code:
 
 | Concern | Location |
 | ------- | -------- |
-| Services and bindings | `app/providers/app_service_provider.v` |
+| Services and bindings | `providers/app_service_provider.v` |
 | Bootstrapping | `bootstrap/app.v` (`boot()`, `migrate()`, `seed()`) |
 | Routes | `routes/web.v` |
-| Models | `app/models/` |
-| Controllers | `app/controllers/` |
+| Models | `models/` |
+| Controllers | `handlers/task/` |
 
 The default provider binds everything the example needs:
 

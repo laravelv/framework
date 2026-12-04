@@ -29,3 +29,6 @@ lives in `laravelv/laravel` and nowhere else.
 [docs site](https://laravelv.github.io/docs)). Agents: read these files on
 disk instead of guessing APIs — they describe exactly this tag's behavior
 (see `docs/getting-started/lifecycle.md` for the request path).
+Keep the bundle byte-identical to `laravelv/docs/docs/` (names and content);
+refresh it from the site before tagging a release, and never edit the two
+copies independently.

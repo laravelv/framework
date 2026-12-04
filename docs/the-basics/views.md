@@ -31,7 +31,7 @@ Missing files also render as `''` — check output in tests rather than relying 
 
 ## Asset Helpers
 
-For cache-busted URLs, use the asset helpers (see [Frontend(../frontend/templates.md)):
+For cache-busted URLs, use the asset helpers (see [Frontend](../frontend/templates.md)):
 
 ```v
 laravel.asset('css/app.css')          // → /assets/css/app.css
@@ -40,4 +40,4 @@ laravel.vite_asset('resources/js/app.js')
 laravel.vite_scripts('resources/js/app.js')
 ```
 
-Next: [Frontend(../frontend/templates.md) · [Controllers](controllers.md)
+Next: [Frontend](../frontend/templates.md) · [Controllers](controllers.md)

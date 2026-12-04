@@ -5,10 +5,8 @@ description: Laravel V guide to Directory Structure.
 
 # Directory Structure
 
-Laravel V mirrors [Laravel Go's](https://github.com/laravel/go) layout,
-adapted to V's module system. The single deliberate divergence: Go's root
-`models/` package lives at `app/models/` here, because two directories both
-declaring `module models` would collide on import. Everything else maps 1:1.
+Laravel V mirrors [Laravel Go's](https://github.com/laravel/go) layout 1:1,
+adapted to V's module system (`snake_case` files, `CamelCase` types).
 
 ```text
 my-app/
@@ -20,11 +18,13 @@ my-app/
     api.v                       # Stateless JSON routes under /api
     channels.v                  # Broadcasting authorization
   handlers/
-    welcome/show.v              # Plain handler functions (welcome.show)
-  app/
-    controllers/task_controller.v  # Struct handlers (alternative style)
-    models/task.v  post.v  user.v  # Plain ORM structs
-    providers/app_service_provider.v  # register() binds, boot() wires
+    welcome/show.v              # Page handlers (welcome.show)
+    task/task.v                 # Resource verbs (task.index/show/store/...)
+    broadcast/auth.v            # Channel authorization (broadcast.auth)
+  models/
+    task.v  post.v  user.v      # Plain ORM structs
+  providers/
+    app_service_provider.v      # register() binds, boot() wires
   jobs/send_welcome_email.v     # Queued structs with handle(mut app)
   events/user_registered.v      # Typed event structs
   listeners/send_welcome_email.v# register(mut app) subscriptions
@@ -35,16 +35,18 @@ my-app/
     seeders/                    # Starter data, run_all()
     factories/                  # Pure test-data constructors
   resources/
-    views/                      # {{ key }} templates
     js/pages/                   # Inertia React pages (Welcome.tsx)
   tests/
     feature/                    # Full-stack tests through real routes
     *_test.v                    # Unit + fuzz suites
-  laravel/                      # Framework core (do not edit per-app)
-  storage/workflows/            # Durable workflow JSON state (created on demand)
-  public/build/                 # Built Vite assets + manifest.json
+  storage/                      # Created on demand (cache, routes.cache, workflows)
+  public/                       # Favicon + built Vite assets (public/build/)
   v.mod                         # Module name + version
 ```
+
+The framework core (`laravel` module, from
+[`laravelv/framework`](https://github.com/laravelv/framework)) is consumed
+via `.vmodules/laravel` — it is not a directory in the app.
 
 ## Mapping to Laravel Go
 
@@ -53,8 +55,8 @@ my-app/
 | `main.go` → `laravel.Run(bootstrap.Options())` | `main.v` → `laravel.run(bootstrap.options())` | Lowercase: V bans uppercase fn names |
 | `bootstrap/app.go` | `bootstrap/app.v` | `options()` returns `laravel.Options` |
 | `routes/web.go, api.go, channels.go` | `routes/web.v, api.v, channels.v` | Same split, same `web(mut r, cfg)` signatures, incl. `/up` health route |
-| `handlers/<res>/` | `handlers/<res>/` | Same; e.g. `handlers/welcome/show.v` |
-| `models/` | `app/models/` | Diverged (module-name collision); see above |
+| `handlers/<res>/` | `handlers/<res>/` | Same; e.g. `handlers/welcome/show.v`, `handlers/task/task.v` |
+| `models/` | `models/` | Same; single `models` module |
 | `jobs/`, `events/`, `listeners/` | Same | Same subscription/dispatch shape |
 | `commands/` | `commands/` | `ConsoleCommand` interface + `all()` registry |
 | `database/` | `database/` | `migrations`, `seeders`, `factories` |
@@ -71,13 +73,13 @@ apart. Nothing else imports `bootstrap`, and framework code (`laravel/`)
 never imports app code. Route files receive `mut r &laravel.Router` and
 `cfg &laravel.Config` as parameters and never reach into the container.
 
-## Handlers vs Controllers
+## Handlers
 
-`handlers/` holds plain functions — best for CRUD endpoints. `app/controllers/`
-holds plain-function modules per resource (`tasks_index`, `tasks_show`, ...).
-Both are first-class; a handler is anything of type
-`fn (mut laravel.Context) veb.Result`, checked by the compiler at the route
-line. See [Controllers](../the-basics/controllers.md) and the `writing-laravel-v-apps` skill.
+`handlers/` holds plain functions: page handlers (`welcome.show`) and
+per-resource verbs (`task.index`, `task.show`, ...). A handler is anything
+of type `fn (mut laravel.Context) veb.Result`, checked by the compiler at
+the route line. See [Controllers](../the-basics/controllers.md) and the
+`writing-laravel-v-apps` skill.
 
 ## Next Steps
 

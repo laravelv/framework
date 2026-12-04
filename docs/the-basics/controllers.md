@@ -5,20 +5,21 @@ description: Laravel V guide to Controllers.
 
 # Controllers
 
-Controllers are plain modules of handler functions. No structs, no base
-class, no instantiation in route files — mirroring Laravel Go's handler
-functions (`posts.Index`).
+Controllers are plain modules of handler functions living in `handlers/`.
+No structs, no base class, no instantiation in route files — mirroring
+Laravel Go's handler functions (`posts.Index`). Each resource gets its own
+directory, e.g. `handlers/task/task.v` (`module task`).
 
 ## Basic Controllers
 
 ```v
-module controllers
+module task
 
 import veb
 import laravel
-import app.models
+import models
 
-pub fn tasks_index(mut ctx laravel.Context) veb.Result {
+pub fn index(mut ctx laravel.Context) veb.Result {
     tasks := ctx.orm().all[models.Task]()
     return ctx.json(tasks)
 }
@@ -29,8 +30,10 @@ Register functions as route handlers — the type must be exactly `HandlerFn`
 route line:
 
 ```v
-r.get_named('/tasks', controllers.tasks_index, 'tasks.index')
-r.post('/tasks', controllers.tasks_store)
+import handlers.task
+
+r.get_named('/tasks', task.index, 'tasks.index')
+r.post('/tasks', task.store)
 ```
 
 ## Handling Input
@@ -38,7 +41,7 @@ r.post('/tasks', controllers.tasks_store)
 Resolve services through `ctx.app`. Validate before writing:
 
 ```v
-pub fn tasks_store(mut ctx laravel.Context) veb.Result {
+pub fn store(mut ctx laravel.Context) veb.Result {
     if ctx.req.data.len > 255 {
         return ctx.text('payload too large')
     }
@@ -65,10 +68,10 @@ pub fn tasks_store(mut ctx laravel.Context) veb.Result {
 ## Scaffolding
 
 ```sh
-v run . make:controller Task
+v run . make:handler Task
 v run . make:model Task
 ```
 
-This writes `app/controllers/task_controller.v` and `app/models/task.v` stubs. Expand them with `index / show / store / update / destroy` methods as your API grows.
+This writes `handlers/task/task.v` and `models/task.v` stubs. Expand them with `index / show / store / update / destroy` functions as your API grows.
 
-Next: [Requests & Responses](../the-basics/requests.md) · [Validation(../the-basics/validation.md) · [Routing](routing.md)
+Next: [Requests & Responses](../the-basics/requests.md) · [Validation](../the-basics/validation.md) · [Routing](routing.md)

@@ -14,7 +14,7 @@ database — fast, deterministic, no cleanup.
 // database/factories/factories.v
 module factories
 
-import app.models
+import models
 
 // new_task builds a Task for tests and seeders. Pass explicit fields to
 // override the defaults.

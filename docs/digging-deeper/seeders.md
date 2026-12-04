@@ -19,7 +19,7 @@ executed in order by `run_all()`:
 module seeders
 
 import laravel
-import app.models
+import models
 
 pub fn seed_tasks(mut orm laravel.ORM) ! {
     orm.save[models.Task](models.Task{ title: 'Sample task' })!
