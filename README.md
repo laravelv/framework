@@ -1,5 +1,7 @@
 # Laravel V — Framework Core
 
+[![CI](https://github.com/laravelv/framework/actions/workflows/ci.yml/badge.svg)](https://github.com/laravelv/framework/actions/workflows/ci.yml) [![Version](https://img.shields.io/github/v/tag/laravelv/framework)](https://github.com/laravelv/framework/releases)
+
 The reusable framework module behind Laravel V, analogous to
 [`laravel/go-framework`](https://github.com/laravel/go) (`go.laravel.com`):
 service container, service providers, facades, HTTP kernel, routing engine,
@@ -59,3 +61,7 @@ The full reusable `laravel` module (application code lives in the
 ```sh
 v vet . && v test .
 ```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
